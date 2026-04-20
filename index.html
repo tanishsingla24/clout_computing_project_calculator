@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AWS Lambda Calculator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>AWS Lambda Calculator</h1>
+
+    <div class="input-group">
+        <input id="a" type="number" placeholder="Enter first number">
+    </div>
+
+    <div class="input-group">
+        <input id="b" type="number" placeholder="Enter second number">
+    </div>
+
+    <div class="input-group">
+        <select id="op">
+            <option value="add">Addition (+)</option>
+            <option value="sub">Subtraction (-)</option>
+            <option value="mul">Multiplication (×)</option>
+            <option value="div">Division (÷)</option>
+        </select>
+    </div>
+
+    <button onclick="calculate()">Calculate</button>
+
+    <h2 id="result"></h2>
+</div>
+
+<script>
+function calculate() {
+    let a = document.getElementById("a").value;
+    let b = document.getElementById("b").value;
+    let op = document.getElementById("op").value;
+    let resultElement = document.getElementById("result");
+
+    // Clear previous result and classes
+    resultElement.innerText = "Calculating...";
+    resultElement.className = "";
+
+    if (!a || !b) {
+        resultElement.innerText = "Please enter both numbers!";
+        resultElement.className = "error";
+        return;
+    }
+
+    let url = "https://ex8i7yxs8h.execute-api.ap-south-1.amazonaws.com/calc?a=" + a + "&b=" + b + "&op=" + op;
+
+    fetch(url)
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+        return response.json();
+    })
+    .then(data => {
+        resultElement.innerText = "Result: " + data.result;
+        resultElement.className = "";
+    })
+    .catch(error => {
+        resultElement.innerText = "Error: Unable to calculate. Please try again.";
+        resultElement.className = "error";
+        console.error('Error:', error);
+    });
+}
+</script>
+
+</body>
+</html>
